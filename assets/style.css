@@ -1,0 +1,413 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #fafbfc;
+  --bg-panel: #ffffff;
+  --bg-soft: #f4f6f8;
+  --border: #e4e8ec;
+  --text: #1f2937;
+  --text-soft: #6b7280;
+  --text-mute: #9ca3af;
+  --accent: #3b82f6;
+  --accent-soft: #dbeafe;
+  --gold: #f59e0b;
+  --gold-soft: #fef3c7;
+  --male: #3b82f6;
+  --female: #ec4899;
+  --self: #f59e0b;
+  --blood: #ef4444;
+  --spouse: #ec4899;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.08), 0 5px 10px rgba(0,0,0,.04);
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+/* ===== Topbar ===== */
+.topbar {
+  height: 64px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 10;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  line-height: 1;
+}
+.brand h1 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.brand .tagline {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-top: 2px;
+}
+.modes { display: flex; gap: 6px; }
+.modes button {
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-soft);
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all .15s;
+}
+.modes button:hover { color: var(--text); border-color: #c5ccd5; }
+.modes button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ===== Layout: 两栏（左 Q&A + 右图谱）===== */
+.layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  height: calc(100vh - 64px);
+}
+
+/* ===== 左侧 Q&A 面板 ===== */
+.qa-panel {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  padding: 18px 18px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.qa-section h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-mute);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+/* 输入框 */
+.qa-input-wrap {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+#qaInput {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--bg);
+  color: var(--text);
+  transition: border-color .15s;
+}
+#qaInput:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg-panel);
+}
+#btnAsk {
+  padding: 0 18px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s;
+}
+#btnAsk:hover { background: #2563eb; }
+#btnAsk:disabled { background: var(--text-mute); cursor: not-allowed; }
+
+/* 答案卡片 */
+.answer-card {
+  background: var(--bg-soft);
+  border-radius: 8px;
+  padding: 14px;
+  min-height: 100px;
+  border: 1px solid var(--border);
+}
+.answer-empty {
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-mute);
+}
+.empty-icon {
+  font-size: 36px;
+  color: var(--border);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.empty-sub { font-size: 11px; margin-top: 4px; }
+
+.answer-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.answer-gender {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.answer-gender.male { background: var(--accent-soft); color: var(--male); }
+.answer-gender.female { background: #fce7f3; color: var(--female); }
+
+.answer-meta {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.answer-stat {
+  background: var(--bg-panel);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  flex: 1;
+}
+.answer-stat .label {
+  font-size: 10px;
+  color: var(--text-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.answer-stat .value {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.answer-path-label {
+  font-size: 11px;
+  color: var(--text-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.answer-path {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.path-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 4px 8px;
+  background: var(--bg-panel);
+  border-radius: 4px;
+  border-left: 2px solid var(--accent);
+}
+.path-step .step-num {
+  width: 18px;
+  height: 18px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.path-step .step-name {
+  font-weight: 500;
+}
+.path-step .step-rel {
+  color: var(--text-mute);
+  font-size: 11px;
+  margin-left: auto;
+}
+.path-step.target {
+  background: var(--gold-soft);
+  border-left-color: var(--gold);
+}
+.path-step.target .step-num {
+  background: var(--gold);
+  color: #fff;
+}
+
+.answer-error {
+  background: #fee2e2;
+  border-left: 3px solid var(--blood);
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #991b1b;
+}
+
+/* 示例问题 */
+.examples, .history {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.examples li {
+  padding: 8px 10px;
+  background: var(--bg-soft);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all .15s;
+  border: 1px solid transparent;
+}
+.examples li:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* 历史 */
+.history li {
+  padding: 6px 10px;
+  background: var(--bg-soft);
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all .15s;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.history li:hover { background: var(--accent-soft); color: var(--accent); }
+.history .h-q { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history .h-a { color: var(--accent); font-weight: 500; flex-shrink: 0; }
+.history-empty {
+  font-style: italic;
+  color: var(--text-mute) !important;
+  background: transparent !important;
+  cursor: default !important;
+  text-align: center;
+  padding: 12px !important;
+}
+
+/* 图例 */
+.legend-section { margin-top: auto; }
+.legend { font-size: 12px; }
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  color: var(--text-soft);
+}
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,.1);
+}
+.legend-swatch.male { background: var(--male); }
+.legend-swatch.female { background: var(--female); }
+.legend-swatch.self { background: var(--self); }
+.legend-line {
+  width: 24px;
+  height: 2px;
+  background: var(--blood);
+}
+.legend-line.dashed {
+  background: transparent;
+  border-top: 2px dashed var(--spouse);
+}
+
+/* ===== 右侧画布 ===== */
+.canvas-wrap {
+  position: relative;
+  background: var(--bg);
+  overflow: hidden;
+}
+#cy {
+  width: 100%;
+  height: 100%;
+}
+.canvas-tools {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--bg-panel);
+  padding: 4px;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.canvas-tools button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--text-soft);
+  border-radius: 4px;
+}
+.canvas-tools button:hover { background: var(--bg-soft); color: var(--text); }
+
+.status-banner {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: var(--bg-panel);
+  padding: 8px 14px;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-soft);
+  max-width: 480px;
+  display: none;
+}
+.status-banner.show { display: block; }
+.status-banner.error {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+/* ===== Cytoscape 节点样式（在 graph.js 里用 cy.style 设置） ===== */
+/* 这里只放无法通过 cy.style 表达的辅助 class */

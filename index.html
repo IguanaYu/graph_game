@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>中国亲戚称谓计算器</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/vendor/cytoscape.min.js"></script>
+<script src="assets/vendor/dagre.min.js"></script>
+<script src="assets/vendor/cytoscape-dagre.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">族</span>
+    <div>
+      <h1>中国亲戚称谓计算器</h1>
+      <p class="tagline">问"我妈的太爷爷"，图谱帮你算关系</p>
+    </div>
+  </div>
+  <div class="modes" id="modeBar">
+    <button data-mode="full" class="active">完整图</button>
+    <button data-mode="path">路径高亮</button>
+    <button data-mode="blood">仅血缘</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="qa-panel">
+    <div class="qa-section">
+      <h3>想问谁？</h3>
+      <div class="qa-input-wrap">
+        <input type="text" id="qaInput" placeholder="我妈的太爷爷 / 我表哥的妈 / 我老婆的姐夫的弟弟" autocomplete="off">
+        <button id="btnAsk">提问</button>
+      </div>
+    </div>
+
+    <div class="qa-section answer-section">
+      <h3>答案</h3>
+      <div class="answer-card" id="answerCard">
+        <div class="answer-empty">
+          <div class="empty-icon">?</div>
+          <p>输入问题，开始问亲戚</p>
+          <p class="empty-sub">支持自然语言，比如"我舅舅的儿子"</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="qa-section">
+      <h3>示例问题</h3>
+      <ul class="examples" id="examplesList">
+        <li data-q="我妈的太爷爷">我妈的太爷爷</li>
+        <li data-q="我爸爸的爸爸">我爸爸的爸爸</li>
+        <li data-q="我爸的哥哥">我爸的哥哥</li>
+        <li data-q="我舅舅的儿子">我舅舅的儿子</li>
+        <li data-q="我姑姑的儿子">我姑姑的儿子</li>
+        <li data-q="我伯伯的儿子">我伯伯的儿子</li>
+      </ul>
+    </div>
+
+    <div class="qa-section">
+      <h3>历史问答</h3>
+      <ul class="history" id="historyList">
+        <li class="history-empty">还没有提问记录</li>
+      </ul>
+    </div>
+
+    <div class="qa-section legend-section">
+      <h3>图例</h3>
+      <div class="legend">
+        <div class="legend-row"><span class="legend-swatch male"></span>男性</div>
+        <div class="legend-row"><span class="legend-swatch female"></span>女性</div>
+        <div class="legend-row"><span class="legend-swatch self"></span>自己</div>
+        <div class="legend-row"><span class="legend-line solid"></span>血缘</div>
+        <div class="legend-row"><span class="legend-line dashed"></span>姻亲</div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="canvas-wrap">
+    <div id="cy"></div>
+    <div class="canvas-tools">
+      <button id="btnFit" title="适应屏幕">⤢</button>
+      <button id="btnZoomIn" title="放大">+</button>
+      <button id="btnZoomOut" title="缩小">−</button>
+    </div>
+    <div class="status-banner" id="statusBanner"></div>
+  </section>
+</main>
+
+<script src="data/family.js"></script>
+<script src="data/title-rules.js"></script>
+<script src="assets/graph.js"></script>
+<script src="assets/qa.js"></script>
+
+</body>
+</html>
