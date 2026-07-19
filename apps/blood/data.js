@@ -1,5 +1,5 @@
 /**
- * 模板家族数据：31 节点 + 48 条边
+ * 亲戚图谱模板数据：31 节点 + 48 条边
  *
  * 节点字段：
  *   id          唯一标识（用于边的 source/target）
@@ -12,13 +12,8 @@
  * 边字段：
  *   source, target  节点 id
  *   type            parent_of（父母→子女）/ spouse_of（配偶，双向）
- *
- * 设计取舍：
- *   - sibling_of 不显式存储，运行时由"共享父母"推导
- *   - 父系/母系完全对称（高祖/外高祖、曾祖/外曾祖、祖/外祖 都齐）
- *   - 姻亲（伯母/婶婶/姑父/舅妈/姨父）只挂载到配偶，不延伸到其原生家庭
  */
-window.FAMILY = {
+window.BLOOD_DATA = {
   nodes: [
     // ===== Gen 1: 高祖辈（4）=====
     { id: 'ggfa',  name: '高祖父',   gender: 'male',   generation: 1, birth_year: 1900 },
@@ -40,18 +35,18 @@ window.FAMILY = {
 
     // ===== Gen 4: 父辈（12）=====
     // 父系（爷爷、奶奶的孩子）
-    { id: 'bo',     name: '伯伯', gender: 'male',   generation: 4, birth_year: 1970 },  // 父亲之兄
+    { id: 'bo',     name: '伯伯', gender: 'male',   generation: 4, birth_year: 1970 },
     { id: 'father', name: '父亲', gender: 'male',   generation: 4, birth_year: 1975 },
-    { id: 'shu',    name: '叔叔', gender: 'male',   generation: 4, birth_year: 1980 },  // 父亲之弟
-    { id: 'gu',     name: '姑姑', gender: 'female', generation: 4, birth_year: 1973 },  // 父亲之姐（年长）
+    { id: 'shu',    name: '叔叔', gender: 'male',   generation: 4, birth_year: 1980 },
+    { id: 'gu',     name: '姑姑', gender: 'female', generation: 4, birth_year: 1973 },
     // 父系姻亲
     { id: 'bosp',  name: '伯母', gender: 'female', generation: 4, birth_year: 1971 },
     { id: 'shusp', name: '婶婶', gender: 'female', generation: 4, birth_year: 1981 },
     { id: 'gusp',  name: '姑父', gender: 'male',   generation: 4, birth_year: 1977 },
     // 母系（外公、外婆的孩子）
-    { id: 'jiu',    name: '舅舅', gender: 'male',   generation: 4, birth_year: 1972 },  // 母亲之兄
+    { id: 'jiu',    name: '舅舅', gender: 'male',   generation: 4, birth_year: 1972 },
     { id: 'mother', name: '母亲', gender: 'female', generation: 4, birth_year: 1977 },
-    { id: 'yi',     name: '姨妈', gender: 'female', generation: 4, birth_year: 1982 },  // 母亲之妹
+    { id: 'yi',     name: '姨妈', gender: 'female', generation: 4, birth_year: 1982 },
     // 母系姻亲
     { id: 'jiusp', name: '舅妈', gender: 'female', generation: 4, birth_year: 1973 },
     { id: 'yisp',  name: '姨父', gender: 'male',   generation: 4, birth_year: 1981 },
@@ -63,11 +58,11 @@ window.FAMILY = {
     { id: 'bro_y', name: '弟弟', gender: 'male',   generation: 5, birth_year: 2003 },
     { id: 'sis_y', name: '妹妹', gender: 'female', generation: 5, birth_year: 2005 },
     // 堂表（父系兄弟的子女 = 堂，父系姐妹/母系的子女 = 表）
-    { id: 'tang',     name: '堂哥', gender: 'male',   generation: 5, birth_year: 2001 },  // 叔叔之子
-    { id: 'tang_bo',  name: '堂哥', gender: 'male',   generation: 5, birth_year: 1999 },  // 伯伯之子（年长于自己）
-    { id: 'biao',     name: '表姐', gender: 'female', generation: 5, birth_year: 2002 },  // 姨妈之女
-    { id: 'biao_gu',  name: '表弟', gender: 'male',   generation: 5, birth_year: 2004 },  // 姑姑之子
-    { id: 'biao_jiu', name: '表哥', gender: 'male',   generation: 5, birth_year: 1998 },  // 舅舅之子
+    { id: 'tang',     name: '堂哥', gender: 'male',   generation: 5, birth_year: 2001 },
+    { id: 'tang_bo',  name: '堂哥', gender: 'male',   generation: 5, birth_year: 1999 },
+    { id: 'biao',     name: '表姐', gender: 'female', generation: 5, birth_year: 2002 },
+    { id: 'biao_gu',  name: '表弟', gender: 'male',   generation: 5, birth_year: 2004 },
+    { id: 'biao_jiu', name: '表哥', gender: 'male',   generation: 5, birth_year: 1998 },
   ],
 
   edges: [

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>中国亲戚称谓计算器</title>
+<title>图谱平台</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/vendor/cytoscape.min.js"></script>
@@ -13,10 +13,10 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="logo">族</span>
+    <span class="logo">图</span>
     <div>
-      <h1>中国亲戚称谓计算器</h1>
-      <p class="tagline">问"我妈的太爷爷"，图谱帮你算关系</p>
+      <h1>图谱平台</h1>
+      <p class="tagline">加载中…</p>
     </div>
   </div>
   <div class="modes" id="modeBar">
@@ -31,7 +31,7 @@
     <div class="qa-section">
       <h3>想问谁？</h3>
       <div class="qa-input-wrap">
-        <input type="text" id="qaInput" placeholder="我妈的太爷爷 / 我表哥的妈 / 我老婆的姐夫的弟弟" autocomplete="off">
+        <input type="text" id="qaInput" placeholder="输入你的问题" autocomplete="off">
         <button id="btnAsk">提问</button>
       </div>
     </div>
@@ -41,22 +41,14 @@
       <div class="answer-card" id="answerCard">
         <div class="answer-empty">
           <div class="empty-icon">?</div>
-          <p>输入问题，开始问亲戚</p>
-          <p class="empty-sub">支持自然语言，比如"我舅舅的儿子"</p>
+          <p>输入问题，开始探索</p>
         </div>
       </div>
     </div>
 
     <div class="qa-section">
       <h3>示例问题</h3>
-      <ul class="examples" id="examplesList">
-        <li data-q="我妈的太爷爷">我妈的太爷爷</li>
-        <li data-q="我爸爸的爸爸">我爸爸的爸爸</li>
-        <li data-q="我爸的哥哥">我爸的哥哥</li>
-        <li data-q="我舅舅的儿子">我舅舅的儿子</li>
-        <li data-q="我姑姑的儿子">我姑姑的儿子</li>
-        <li data-q="我伯伯的儿子">我伯伯的儿子</li>
-      </ul>
+      <ul class="examples" id="examplesList"></ul>
     </div>
 
     <div class="qa-section">
@@ -68,13 +60,7 @@
 
     <div class="qa-section legend-section">
       <h3>图例</h3>
-      <div class="legend">
-        <div class="legend-row"><span class="legend-swatch male"></span>男性</div>
-        <div class="legend-row"><span class="legend-swatch female"></span>女性</div>
-        <div class="legend-row"><span class="legend-swatch self"></span>自己</div>
-        <div class="legend-row"><span class="legend-line solid"></span>血缘</div>
-        <div class="legend-row"><span class="legend-line dashed"></span>姻亲</div>
-      </div>
+      <div class="legend"></div>
     </div>
   </aside>
 
@@ -89,10 +75,16 @@
   </section>
 </main>
 
-<script src="data/family.js"></script>
-<script src="data/title-rules.js"></script>
-<script src="assets/graph.js"></script>
-<script src="assets/qa.js"></script>
+<!-- 平台核心（顺序：平台层先，再 app）-->
+<script src="assets/core/platform.js"></script>
+<script src="assets/core/graph.js"></script>
+<script src="assets/core/qa.js"></script>
+
+<!-- 默认应用：亲戚图谱。新应用在这里加一行 <script> 即可 -->
+<script src="apps/blood/data.js"></script>
+<script src="apps/blood/templates.js"></script>
+<script src="apps/blood/title-rules.js"></script>
+<script src="apps/blood/manifest.js"></script>
 
 </body>
 </html>
