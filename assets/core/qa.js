@@ -43,7 +43,7 @@
   // ===== LLM 兜底：调本地服务，prompt 由 app.parser.systemPrompt 提供 =====
   function getLLMBase() {
     if (typeof window !== 'undefined' && window.GRAPH_LLM_URL) return window.GRAPH_LLM_URL;
-    return location.protocol === 'file:' ? 'http://localhost:3000' : '';
+    return location.protocol === 'file:' ? 'http://localhost:3001' : '';
   }
 
   async function parseByLLM(question) {
@@ -66,6 +66,11 @@
     if (!currentApp) return;
     question = (question || (INPUT && INPUT.value) || '').trim();
     if (!question) return;
+
+    // 直答模式：跳过路径解析，让 LLM 基于图谱上下文直接回答
+    if (currentApp.qaMode === 'direct') {
+      return await askDirect(question);
+    }
 
     if (BTN) BTN.disabled = true;
     showStatus('正在解析问题...');
@@ -107,6 +112,103 @@
     window.GRAPH.highlightPath(nodeIds);
     addHistory(question, title || '(未识别)');
     hideStatus();
+  }
+
+  // ===== 直答模式：让 LLM 基于图谱上下文直接回答 =====
+  // 用于 topic-graph 类应用：没有 self 起点，不走路径导航
+  async function askDirect(question) {
+    if (BTN) BTN.disabled = true;
+    showStatus('正在思考...');
+
+    try {
+      const context = (typeof currentApp.qaContext === 'function')
+        ? currentApp.qaContext()
+        : JSON.stringify(currentApp.data);
+      const appName = currentApp.meta && currentApp.meta.name;
+      const systemPrompt = currentApp.qaSystemPrompt || null;
+
+      const base = getLLMBase();
+      const res = await fetch(`${base}/qa_direct`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, context, appName, systemPrompt }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (BTN) BTN.disabled = false;
+
+      renderDirectAnswer({
+        question,
+        answer: data.answer || '(空回答)',
+        relatedNodes: data.relatedNodes || [],
+        source: 'llm',
+      });
+
+      // 高亮相关节点（如果有）
+      if (data.relatedNodes && data.relatedNodes.length > 0) {
+        highlightRelatedNodes(data.relatedNodes);
+      }
+
+      const shortAnswer = (data.answer || '').slice(0, 40) + ((data.answer || '').length > 40 ? '...' : '');
+      addHistory(question, shortAnswer);
+      hideStatus();
+    } catch (err) {
+      if (BTN) BTN.disabled = false;
+      renderError(`问答失败：${err.message}（确认 server 已启动：cd server && npm start）`);
+      hideStatus();
+    }
+  }
+
+  // 高亮相关节点（直答模式，不做路径动画，只是淡化其他）
+  function highlightRelatedNodes(nodeIds) {
+    if (!window.GRAPH) return;
+    const cy = window.GRAPH.getCy && window.GRAPH.getCy();
+    if (!cy) return;
+    window.GRAPH.resetHighlight();
+    const idSet = new Set(nodeIds);
+    cy.nodes().forEach(n => {
+      if (!idSet.has(n.id())) n.addClass('dimmed');
+      else n.addClass('path-node');
+    });
+  }
+
+  // 渲染直答答案卡片
+  function renderDirectAnswer(data) {
+    const nodes = currentApp.data.nodes;
+    const related = (data.relatedNodes || [])
+      .map(id => nodes.find(n => n.id === id))
+      .filter(Boolean);
+
+    const relatedHtml = related.length > 0
+      ? `<div class="answer-path-label">相关节点（${related.length}）</div>
+         <div class="answer-path">${related.map((n, i) => `
+           <div class="path-step" data-node-id="${escapeAttr(n.id)}">
+             <span class="step-num">${i + 1}</span>
+             <span class="step-name">${escapeHtml(n.name)}</span>
+             <span class="step-rel">${escapeHtml(n.type)}</span>
+           </div>`).join('')}
+         </div>`
+      : '';
+
+    const answerHtml = escapeHtml(data.answer).replace(/\n/g, '<br>');
+
+    ANSWER_CARD.innerHTML = `
+      <div class="answer-title">回答 <small style="font-weight:400;color:var(--text-soft);">· 来源 ${data.source === 'llm' ? 'AI' : data.source}</small></div>
+      <div class="direct-answer" style="padding:8px 4px;font-size:13px;line-height:1.6;color:var(--text);">${answerHtml}</div>
+      ${relatedHtml}
+    `;
+
+    // 点击相关节点 → 显示该节点详情
+    ANSWER_CARD.querySelectorAll('.path-step[data-node-id]').forEach(el => {
+      el.style.cursor = 'pointer';
+      el.onclick = () => {
+        if (window.GRAPH) window.GRAPH.showNodeDetail(el.dataset.nodeId);
+      };
+    });
   }
 
   // ===== 渲染答案卡片 =====

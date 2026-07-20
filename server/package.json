@@ -1,7 +1,7 @@
 {
-  "name": "blood-graph-server",
+  "name": "graph-game-server",
   "version": "1.0.0",
-  "description": "Claude API proxy for 中国亲戚称谓计算器",
+  "description": "LLM proxy for graph_game (火山引擎 ARK Coding Plan / Anthropic 兼容)",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
